@@ -4,7 +4,7 @@ import com.example.simine.client.ClientBlizzardState;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
-import net.minecraft.client.renderer.FogShape;
+import com.mojang.blaze3d.shaders.FogShape;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.FogType;
 import org.spongepowered.asm.mixin.Mixin;
