@@ -1,0 +1,11 @@
+{
+  "itemGroup.simine.cold_records": "Пластинки Холода",
+  "item.simine.cold_disc": "Пластинка Холода",
+  "jukebox_song.simine.cold_disc": "remorse - Fly Me To The Moon",
+  "advancements.simine.root.title": "Si-mine",
+  "advancements.simine.root.description": "Холод пришёл в ваш мир",
+  "advancements.simine.survived_blizzard.title": "Буря мглою небо кроет",
+  "advancements.simine.survived_blizzard.description": "Переживите свою первую метель.",
+  "advancements.simine.get_disc.title": "Унеси меня...",
+  "advancements.simine.get_disc.description": "Получите пластинку с музыкой напоминающей о том какие деяния вы совершали."
+}

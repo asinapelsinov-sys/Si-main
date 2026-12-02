@@ -3,5 +3,10 @@
     "sounds": [
       { "name": "simine:blizzard_wind", "stream": true }
     ]
+  },
+  "music_disc.fly_me": {
+    "sounds": [
+      { "name": "simine:fly_me_to_the_moon", "stream": true }
+    ]
   }
 }

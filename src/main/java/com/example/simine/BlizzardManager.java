@@ -6,18 +6,32 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.LightLayer;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 public class BlizzardManager {
 
     /** Текст над инвентарём (над хотбаром) после окончания бури. */
     private static final String END_MESSAGE = "Кажется кончилось";
+
+    /** Сколько тиков нужно прожить в метели в Верхнем мире, чтобы получить достижение (1 минута). */
+    private static final int SURVIVE_TICKS_REQUIRED = 1200;
+    private static final ResourceLocation ADV_SURVIVED =
+            ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "survived_blizzard");
+
+    /** Сколько тиков каждый игрок провёл в метели живым. Смерть обнуляет счётчик. */
+    private static final Map<UUID, Integer> ticksInStorm = new HashMap<>();
 
     private static boolean active = false;
     private static int ticksLeft = 0;
@@ -30,6 +44,7 @@ public class BlizzardManager {
     public static void start(MinecraftServer server, int duration) {
         active = true;
         ticksLeft = duration;
+        ticksInStorm.clear();
 
         // Отключаем обычный дождь/грозу на время метели, чтобы они не мешали
         ServerLevel level = server.overworld();
@@ -46,11 +61,18 @@ public class BlizzardManager {
         broadcast(server, false);
 
         if (wasActive) {
+            AdvancementHolder survived = server.getAdvancements().get(ADV_SURVIVED);
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+                // достижение «Буря мглою небо кроет»
+                if (survived != null && p.isAlive()
+                        && ticksInStorm.getOrDefault(p.getUUID(), 0) >= SURVIVE_TICKS_REQUIRED) {
+                    p.getAdvancements().award(survived, "survived");
+                }
                 // true = action bar, то есть надпись над инвентарём
                 p.displayClientMessage(Component.literal(END_MESSAGE), true);
             }
         }
+        ticksInStorm.clear();
     }
 
     private static void broadcast(MinecraftServer server, boolean state) {
@@ -70,6 +92,7 @@ public class BlizzardManager {
             active = false;
             ticksLeft = 0;
             cooldown = 12000;
+            ticksInStorm.clear();
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
@@ -104,9 +127,18 @@ public class BlizzardManager {
 
         if (!active) return;
 
-        // --- Заморозка игроков ---
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator() || player.isCreative() || !player.isAlive()) continue;
+            // учёт для достижения: смерть обнуляет прогресс
+            if (!player.isAlive()) {
+                ticksInStorm.remove(player.getUUID());
+                continue;
+            }
+            if (!player.isSpectator()) {
+                ticksInStorm.merge(player.getUUID(), 1, Integer::sum);
+            }
+
+            // --- Заморозка игроков ---
+            if (player.isSpectator() || player.isCreative()) continue;
             if (!player.canFreeze()) continue; // кожаная броня защищает, как от порошкового снега
 
             BlockPos eye = BlockPos.containing(player.getEyePosition());

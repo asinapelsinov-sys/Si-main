@@ -18,12 +18,18 @@ public class SiMine implements ModInitializer {
     public static final SoundEvent BLIZZARD_WIND = SoundEvent.createVariableRangeEvent(
             ResourceLocation.fromNamespaceAndPath(MODID, "blizzard_wind"));
 
+    public static final SoundEvent MUSIC_DISC_FLY_ME = SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "music_disc.fly_me"));
+
     @Override
     public void onInitialize() {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE,
                 ResourceLocation.fromNamespaceAndPath(MODID, "blizzard_snow"), BLIZZARD_SNOW);
 
         Registry.register(BuiltInRegistries.SOUND_EVENT, BLIZZARD_WIND.getLocation(), BLIZZARD_WIND);
+        Registry.register(BuiltInRegistries.SOUND_EVENT, MUSIC_DISC_FLY_ME.getLocation(), MUSIC_DISC_FLY_ME);
+
+        ModItems.register();
 
         PayloadTypeRegistry.playS2C().register(BlizzardPayload.TYPE, BlizzardPayload.CODEC);
 

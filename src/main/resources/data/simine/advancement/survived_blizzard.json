@@ -1,0 +1,15 @@
+{
+  "parent": "simine:root",
+  "display": {
+    "icon": { "id": "minecraft:powder_snow_bucket" },
+    "title": { "translate": "advancements.simine.survived_blizzard.title" },
+    "description": { "translate": "advancements.simine.survived_blizzard.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "survived": { "trigger": "minecraft:impossible" }
+  }
+}

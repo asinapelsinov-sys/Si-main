@@ -1,0 +1,20 @@
+{
+  "parent": "simine:survived_blizzard",
+  "display": {
+    "icon": { "id": "simine:cold_disc" },
+    "title": { "translate": "advancements.simine.get_disc.title" },
+    "description": { "translate": "advancements.simine.get_disc.description" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_disc": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [ { "items": "simine:cold_disc" } ]
+      }
+    }
+  }
+}
