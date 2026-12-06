@@ -1,6 +1,7 @@
 package com.example.simine;
 
 import com.example.simine.network.BlizzardPayload;
+import com.example.simine.network.TabUnlockPayload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
@@ -32,6 +33,7 @@ public class SiMine implements ModInitializer {
         ModItems.register();
 
         PayloadTypeRegistry.playS2C().register(BlizzardPayload.TYPE, BlizzardPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(TabUnlockPayload.TYPE, TabUnlockPayload.CODEC);
 
         BlizzardManager.init();
     }

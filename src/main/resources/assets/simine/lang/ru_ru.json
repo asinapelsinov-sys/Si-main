@@ -7,5 +7,10 @@
   "advancements.simine.survived_blizzard.title": "Буря мглою небо кроет",
   "advancements.simine.survived_blizzard.description": "Переживите свою первую метель.",
   "advancements.simine.get_disc.title": "Унеси меня...",
-  "advancements.simine.get_disc.description": "Получите пластинку с музыкой напоминающей о том какие деяния вы совершали."
+  "advancements.simine.get_disc.description": "Получите пластинку с музыкой напоминающей о том какие деяния вы совершали.",
+  "itemGroup.simine.hidden": "Si-mine",
+  "block.simine.si_anvil": "Ледяная наковальня",
+  "message.simine.anvil_wip": "Интерфейс наковальни появится позже",
+  "message.simine.tab_unlocked": "Вкладка Si-mine открыта в творческом инвентаре",
+  "message.simine.tab_locked": "Вкладка Si-mine скрыта"
 }

@@ -1,7 +1,9 @@
 package com.example.simine.client;
 
 import com.example.simine.SiMine;
+import com.example.simine.ModItems;
 import com.example.simine.network.BlizzardPayload;
+import com.example.simine.network.TabUnlockPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -11,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -37,6 +40,13 @@ public class SiMineClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(BlizzardPayload.TYPE,
                 (payload, context) -> ClientBlizzardState.active = payload.active());
 
+        // команда /simine unlock|lock: открыть или скрыть творческую вкладку Si-mine
+        ClientPlayNetworking.registerGlobalReceiver(TabUnlockPayload.TYPE,
+                (payload, context) -> {
+                    ModItems.siTabUnlocked = payload.unlocked();
+                    rebuildSiTab(context.client());
+                });
+
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientBlizzardState.active = false;
             ClientBlizzardState.intensity = 0.0F;
@@ -46,6 +56,15 @@ public class SiMineClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(SiMineClient::onClientTick);
+    }
+
+    /** Пересобираем содержимое вкладки: пустая вкладка не отображается, непустая - появляется. */
+    private static void rebuildSiTab(Minecraft mc) {
+        if (mc.level == null || mc.player == null || ModItems.SI_TAB == null) return;
+        ModItems.SI_TAB.buildContents(new CreativeModeTab.ItemDisplayParameters(
+                mc.level.enabledFeatures(),
+                mc.player.canUseGameMasterBlocks(),
+                mc.level.registryAccess()));
     }
 
     private static void onClientTick(Minecraft mc) {

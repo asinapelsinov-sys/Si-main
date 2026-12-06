@@ -1,6 +1,7 @@
 package com.example.simine;
 
 import com.example.simine.network.BlizzardPayload;
+import com.example.simine.network.TabUnlockPayload;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -32,6 +33,9 @@ public class BlizzardManager {
 
     /** Сколько тиков каждый игрок провёл в метели живым. Смерть обнуляет счётчик. */
     private static final Map<UUID, Integer> ticksInStorm = new HashMap<>();
+
+    /** Метка в данных игрока: вкладка Si-mine открыта (сохраняется между сессиями). */
+    private static final String TAB_TAG = "simine_tab_unlocked";
 
     private static boolean active = false;
     private static int ticksLeft = 0;
@@ -85,8 +89,11 @@ public class BlizzardManager {
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(BlizzardManager::onServerTick);
 
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-                ServerPlayNetworking.send(handler.getPlayer(), new BlizzardPayload(active)));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            ServerPlayNetworking.send(handler.getPlayer(), new BlizzardPayload(active));
+            ServerPlayNetworking.send(handler.getPlayer(),
+                    new TabUnlockPayload(handler.getPlayer().getTags().contains(TAB_TAG)));
+        });
 
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             active = false;
@@ -94,6 +101,28 @@ public class BlizzardManager {
             cooldown = 12000;
             ticksInStorm.clear();
         });
+
+        // /simine unlock - открыть вкладку Si-mine, /simine lock - скрыть (доступно всем игрокам)
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+                dispatcher.register(
+                        Commands.literal("simine")
+                                .then(Commands.literal("unlock").executes(ctx -> {
+                                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                                    p.addTag(TAB_TAG);
+                                    ServerPlayNetworking.send(p, new TabUnlockPayload(true));
+                                    ctx.getSource().sendSuccess(
+                                            () -> Component.translatable("message.simine.tab_unlocked"), false);
+                                    return 1;
+                                }))
+                                .then(Commands.literal("lock").executes(ctx -> {
+                                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                                    p.removeTag(TAB_TAG);
+                                    ServerPlayNetworking.send(p, new TabUnlockPayload(false));
+                                    ctx.getSource().sendSuccess(
+                                            () -> Component.translatable("message.simine.tab_locked"), false);
+                                    return 1;
+                                }))
+                ));
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(
