@@ -1,12 +1,20 @@
 package com.example.simine.client;
 
 import com.example.simine.SiMine;
+import com.example.simine.ModComponents;
+import com.example.simine.ModEntities;
 import com.example.simine.ModItems;
+import com.example.simine.ModMenus;
 import com.example.simine.network.BlizzardPayload;
 import com.example.simine.network.TabUnlockPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.item.v1.ItemTooltipCallback;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.network.chat.Component;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.minecraft.client.Minecraft;
@@ -39,6 +47,18 @@ public class SiMineClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(BlizzardPayload.TYPE,
                 (payload, context) -> ClientBlizzardState.active = payload.active());
+
+        // интерфейс ледяной наковальни и рендер брошенного топора
+        MenuScreens.register(ModMenus.SI_ANVIL, SiAnvilScreen::new);
+        EntityRendererRegistry.register(ModEntities.THROWN_AXE, ThrownAxeRenderer::new);
+
+        // строка в подсказке предметов, улучшенных руной верности
+        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            if (stack.has(ModComponents.LOYALTY_RUNE)) {
+                lines.add(Component.translatable("tooltip.simine.rune_applied.loyalty")
+                        .withStyle(ChatFormatting.GREEN));
+            }
+        });
 
         // команда /simine unlock|lock: открыть или скрыть творческую вкладку Si-mine
         ClientPlayNetworking.registerGlobalReceiver(TabUnlockPayload.TYPE,

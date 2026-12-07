@@ -7,7 +7,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +30,9 @@ public class ModItems {
 
     public static Item COLD_DISC;
     public static CreativeModeTab COLD_RECORDS_TAB;
+
+    public static Item HAMMER;
+    public static Item LOYALTY_RUNE;
 
     public static Block SI_ANVIL;
     public static Item SI_ANVIL_ITEM;
@@ -68,6 +75,27 @@ public class ModItems {
                 ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "si_anvil"),
                 new BlockItem(SI_ANVIL, new Item.Properties()));
 
+        // --- Молот: 6 урона (1 базовый + 5), скорость атаки 1.0 ---
+        HAMMER = Registry.register(BuiltInRegistries.ITEM,
+                ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "hammer"),
+                new HammerItem(new Item.Properties()
+                        .stacksTo(1)
+                        .attributes(ItemAttributeModifiers.builder()
+                                .add(Attributes.ATTACK_DAMAGE,
+                                        new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 5.0,
+                                                AttributeModifier.Operation.ADD_VALUE),
+                                        EquipmentSlotGroup.MAINHAND)
+                                .add(Attributes.ATTACK_SPEED,
+                                        new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -3.0,
+                                                AttributeModifier.Operation.ADD_VALUE),
+                                        EquipmentSlotGroup.MAINHAND)
+                                .build())));
+
+        // --- Руны (все используют текстуру item/rune.png) ---
+        LOYALTY_RUNE = Registry.register(BuiltInRegistries.ITEM,
+                ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "loyalty_rune"),
+                new LoyaltyRuneItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+
         // --- Скрытая вкладка Si-mine ---
         SI_TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
                 ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "hidden"),
@@ -77,6 +105,8 @@ public class ModItems {
                         .displayItems((params, output) -> {
                             if (siTabUnlocked) {
                                 output.accept(SI_ANVIL_ITEM);
+                                output.accept(HAMMER);
+                                output.accept(LOYALTY_RUNE);
                                 // сюда добавляйте следующие предметы вкладки
                             }
                         })

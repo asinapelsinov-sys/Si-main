@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -25,7 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Ледяная наковальня: ведёт себя как обычная наковальня (падает, наносит урон при падении,
- * та же форма), но с другой моделью и текстурами. Интерфейс по ПКМ - заглушка до уточнения.
+ * та же форма), но с другой моделью и текстурами. ПКМ открывает интерфейс улучшения рунами.
  */
 public class SiAnvilBlock extends FallingBlock {
 
@@ -85,16 +87,16 @@ public class SiAnvilBlock extends FallingBlock {
         }
     }
 
-    /**
-     * Сюда позже добавим открытие собственного интерфейса.
-     * Пока показываем подсказку над хотбаром.
-     */
+    /** ПКМ по наковальне открывает интерфейс улучшения рунами. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hitResult) {
-        if (!level.isClientSide) {
-            player.displayClientMessage(Component.translatable("message.simine.anvil_wip"), true);
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        player.openMenu(new SimpleMenuProvider(
+                (id, inventory, p) -> new SiAnvilMenu(id, inventory, ContainerLevelAccess.create(level, pos), false),
+                Component.translatable("container.simine.si_anvil")));
+        return InteractionResult.CONSUME;
     }
 }

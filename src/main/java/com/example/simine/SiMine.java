@@ -3,6 +3,9 @@ package com.example.simine;
 import com.example.simine.network.BlizzardPayload;
 import com.example.simine.network.TabUnlockPayload;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.server.level.ServerPlayer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.Registry;
@@ -30,7 +33,22 @@ public class SiMine implements ModInitializer {
         Registry.register(BuiltInRegistries.SOUND_EVENT, BLIZZARD_WIND.getLocation(), BLIZZARD_WIND);
         Registry.register(BuiltInRegistries.SOUND_EVENT, MUSIC_DISC_FLY_ME.getLocation(), MUSIC_DISC_FLY_ME);
 
+        ModComponents.register();
+        ModEntities.register();
+        ModMenus.register();
         ModItems.register();
+
+        // ПКМ топором с руной верности = бросок
+        UseItemCallback.EVENT.register(AxeThrowHandler::onUse);
+
+        // тикаем анимацию улучшения у открытых наковален
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+                if (p.containerMenu instanceof SiAnvilMenu menu) {
+                    menu.serverTick();
+                }
+            }
+        });
 
         PayloadTypeRegistry.playS2C().register(BlizzardPayload.TYPE, BlizzardPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(TabUnlockPayload.TYPE, TabUnlockPayload.CODEC);
