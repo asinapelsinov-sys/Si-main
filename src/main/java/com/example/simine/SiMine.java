@@ -44,7 +44,7 @@ public class SiMine implements ModInitializer {
         // тикаем анимацию улучшения у открытых наковален
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                if (p.containerMenu instanceof SiAnvilMenu menu) {
+                if (p.containerMenu instanceof RuneTableMenu menu) {
                     menu.serverTick();
                 }
             }

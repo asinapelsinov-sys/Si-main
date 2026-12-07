@@ -28,8 +28,8 @@ public class HammerItem extends Item {
             return InteractionResultHolder.success(stack);
         }
         player.openMenu(new SimpleMenuProvider(
-                (id, inventory, p) -> new SiAnvilMenu(id, inventory, ContainerLevelAccess.NULL, true),
-                Component.translatable("container.simine.si_anvil")));
+                (id, inventory, p) -> new RuneTableMenu(id, inventory, ContainerLevelAccess.NULL, true),
+                Component.translatable("container.simine.rune_table")));
         return InteractionResultHolder.consume(stack);
     }
 

@@ -34,7 +34,8 @@ public class LoyaltyRuneItem extends RuneItem {
     @Override
     public void apply(ItemStack target, Level level) {
         target.set(ModComponents.LOYALTY_RUNE, Boolean.TRUE);
-        target.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, Boolean.TRUE);
+        // обычное фиолетовое свечение выключаем - вместо него зелёное переливание (см. клиент)
+        target.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, Boolean.FALSE);
         if (target.is(Items.TRIDENT)) {
             Holder<Enchantment> loyalty = level.registryAccess()
                     .registryOrThrow(Registries.ENCHANTMENT)

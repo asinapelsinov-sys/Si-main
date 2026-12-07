@@ -21,7 +21,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.material.PushReaction;
 
 public class ModItems {
 
@@ -33,9 +32,12 @@ public class ModItems {
 
     public static Item HAMMER;
     public static Item LOYALTY_RUNE;
+    /** Служебные предметы: только их модели (2D-спрайт и 3D) использует рендер молота. */
+    public static Item HAMMER_ICON;
+    public static Item HAMMER_MODEL;
 
-    public static Block SI_ANVIL;
-    public static Item SI_ANVIL_ITEM;
+    public static Block RUNE_TABLE;
+    public static Item RUNE_TABLE_ITEM;
     public static CreativeModeTab SI_TAB;
 
     /**
@@ -61,19 +63,19 @@ public class ModItems {
                         .displayItems((params, output) -> output.accept(COLD_DISC))
                         .build());
 
-        // --- Ледяная наковальня ---
-        SI_ANVIL = Registry.register(BuiltInRegistries.BLOCK,
-                ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "si_anvil"),
-                new SiAnvilBlock(BlockBehaviour.Properties.of()
-                        .mapColor(MapColor.COLOR_LIGHT_BLUE)
+        // --- Рунный стол ---
+        RUNE_TABLE = Registry.register(BuiltInRegistries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "rune_table"),
+                new RuneTableBlock(BlockBehaviour.Properties.of()
+                        .mapColor(MapColor.STONE)
                         .requiresCorrectToolForDrops()
-                        .strength(5.0F, 1200.0F)
-                        .sound(SoundType.ANVIL)
-                        .pushReaction(PushReaction.BLOCK)));
+                        .strength(4.0F, 1200.0F)
+                        .sound(SoundType.STONE)
+                        .lightLevel(state -> 7))); // зелёное свечение
 
-        SI_ANVIL_ITEM = Registry.register(BuiltInRegistries.ITEM,
-                ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "si_anvil"),
-                new BlockItem(SI_ANVIL, new Item.Properties()));
+        RUNE_TABLE_ITEM = Registry.register(BuiltInRegistries.ITEM,
+                ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "rune_table"),
+                new BlockItem(RUNE_TABLE, new Item.Properties()));
 
         // --- Молот: 6 урона (1 базовый + 5), скорость атаки 1.0 ---
         HAMMER = Registry.register(BuiltInRegistries.ITEM,
@@ -91,6 +93,11 @@ public class ModItems {
                                         EquipmentSlotGroup.MAINHAND)
                                 .build())));
 
+        HAMMER_ICON = Registry.register(BuiltInRegistries.ITEM,
+                ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "hammer_icon"), new Item(new Item.Properties()));
+        HAMMER_MODEL = Registry.register(BuiltInRegistries.ITEM,
+                ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "hammer_model"), new Item(new Item.Properties()));
+
         // --- Руны (все используют текстуру item/rune.png) ---
         LOYALTY_RUNE = Registry.register(BuiltInRegistries.ITEM,
                 ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "loyalty_rune"),
@@ -101,10 +108,10 @@ public class ModItems {
                 ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "hidden"),
                 FabricItemGroup.builder()
                         .title(Component.translatable("itemGroup.simine.hidden"))
-                        .icon(() -> new ItemStack(SI_ANVIL_ITEM))
+                        .icon(() -> new ItemStack(RUNE_TABLE_ITEM))
                         .displayItems((params, output) -> {
                             if (siTabUnlocked) {
-                                output.accept(SI_ANVIL_ITEM);
+                                output.accept(RUNE_TABLE_ITEM);
                                 output.accept(HAMMER);
                                 output.accept(LOYALTY_RUNE);
                                 // сюда добавляйте следующие предметы вкладки

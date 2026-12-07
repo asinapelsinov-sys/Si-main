@@ -1,1 +1,6 @@
-{ "replace": false, "values": [ "simine:si_anvil" ] }
+{
+  "replace": false,
+  "values": [
+    "simine:rune_table"
+  ]
+}

@@ -10,10 +10,17 @@ import com.example.simine.network.TabUnlockPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
@@ -49,8 +56,28 @@ public class SiMineClient implements ClientModInitializer {
                 (payload, context) -> ClientBlizzardState.active = payload.active());
 
         // интерфейс ледяной наковальни и рендер брошенного топора
-        MenuScreens.register(ModMenus.SI_ANVIL, SiAnvilScreen::new);
+        MenuScreens.register(ModMenus.RUNE_TABLE, RuneTableScreen::new);
         EntityRendererRegistry.register(ModEntities.THROWN_AXE, ThrownAxeRenderer::new);
+
+        // молот: 2D-спрайт в инвентаре, 3D-модель в руке
+        BuiltinItemRendererRegistry.INSTANCE.register(ModItems.HAMMER, new HammerItemRenderer());
+
+        // зелёное переливание предметов с руной (топоры и трезубец)
+        ItemColor shimmer = (stack, tintIndex) -> {
+            if (!stack.has(ModComponents.LOYALTY_RUNE)) return 0xFFFFFFFF;
+            double t = (System.currentTimeMillis() % 100000L) / 1000.0;
+            double wave = 0.5 + 0.5 * Math.sin(t * 4.0);          // быстрая пульсация
+            double drift = 0.5 + 0.5 * Math.sin(t * 1.7 + 1.3);   // медленный дрейф оттенка
+            int r = (int) (30 + 110 * wave * (1.0 - drift));
+            int g = (int) (200 + 55 * wave);
+            int b = (int) (90 + 110 * drift * (1.0 - wave * 0.5));
+            return 0xFF000000 | (r << 16) | (g << 8) | b;
+        };
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (item instanceof AxeItem || item == Items.TRIDENT) {
+                ColorProviderRegistry.ITEM.register(shimmer, item);
+            }
+        }
 
         // строка в подсказке предметов, улучшенных руной верности
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
